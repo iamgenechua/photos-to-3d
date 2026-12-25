@@ -30,7 +30,7 @@ mkdir -p ~/scans/<object> && cd ~/scans/<object>     # one folder per object, ou
 | Parts, words, surface | 6 to 9 | `$PY $S/gate.py parts` |
 | Web page | 10, 11 | `$PY $S/gate.py web` |
 
-A gate that says STOP is the next thing to work on. Do not edit its input files to get past it. If a check does not fit this object, two review rounds are used up, or the owner wants it sooner, leave with `--go-on "why"`: the open faults are written down and you tell the owner. **Do not polish in a loop.** A test run spent 40 of its 90 minutes on review rounds over differences nobody would see.
+A gate that says STOP is the next thing to work on. Do not edit its input files to get past it. If a check does not fit this object, two review rounds are used up, or the owner wants it sooner, leave with `--go-on "why"`: the open faults are written down and you tell the owner. **Do not polish in a loop.** A test run went through three review rounds that failed every picture, mostly over differences nobody would see.
 
 **Two files carry a long job** across breaks and fresh sessions; read both first when resuming. `parts.json` lists every part (step 1). `NOTES.md` holds the route, frame and units, decisions, the owner's words, what was tried and failed, and the next step. Update it at each gate.
 

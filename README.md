@@ -42,7 +42,7 @@ The agent asks what the photos cannot show (is that logo raised or printed?), sh
 
 ## Install
 
-Works with agents that read skills, such as Claude Code, Codex and Cursor:
+Tested with Claude Code on an Apple silicon Mac. It should also install in other agents that read skills, such as Codex and Cursor:
 
 ```bash
 npx skills add iamgenechua/photos-to-3d
@@ -76,6 +76,8 @@ By hand: copy `skills/photos-to-3d` into `~/.claude/skills/`.
 4. One straight-on photo of each face, and close-ups of every label and button.
 5. Send the original files. Chat apps strip the lens data the skill needs.
 
+A side you do not photograph is left plain or marked as a guess. People, animals, plants and see-through things like glass are not covered.
+
 The full list is in [capture.md](skills/photos-to-3d/references/capture.md).
 
 ## How it works
@@ -96,14 +98,6 @@ One pipeline with four stops. A script decides whether the agent may move on, fr
 ![Six 3D models: camera, DJ controller, bike helmet, keyboard, jiu-jitsu belt and book](docs/six-objects.jpg)
 
 I rebuilt six of my own things this way, from 613 phone photos. The skill is what those builds taught, including the dead ends: three hours cleaning up a helmet scan before starting over, and nine keyboard photos that lined up perfectly one key too far to the side. The [pitfalls list](skills/photos-to-3d/references/pitfalls.md) goes from symptom to fix.
-
-## Good to know
-
-- **It is early.** The six models above were made before the skill was written. Since then a fresh agent has used it to build a rough keyboard, and the checks were tested on that.
-- **It takes a while and uses a lot of tokens.** That rough keyboard took about 15 minutes of working time and 300,000 tokens. A finished object with lettering and wear takes much more.
-- **Your photos decide the result.** A side you did not photograph is left plain or marked as a guess.
-- **Tested on an Apple silicon Mac with Claude Code.** Linux and other agents should manage the flat route, but nobody has tried yet.
-- **Not covered:** people, animals, plants, glass and other see-through things.
 
 ## Contributing
 

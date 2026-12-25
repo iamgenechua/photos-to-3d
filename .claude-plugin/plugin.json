@@ -1,0 +1,10 @@
+{
+  "name": "photos-to-3d",
+  "description": "Turn phone photos of a real object into a faithful 3D model in Blender, checked against the photos, plus a small web page you can spin.",
+  "version": "0.1.0",
+  "author": { "name": "Gene Chua", "url": "https://github.com/iamgenechua" },
+  "homepage": "https://github.com/iamgenechua/photos-to-3d",
+  "repository": "https://github.com/iamgenechua/photos-to-3d",
+  "license": "MIT",
+  "keywords": ["blender", "3d", "photogrammetry", "three.js", "glb", "modelling"]
+}

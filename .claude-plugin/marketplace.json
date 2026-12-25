@@ -1,0 +1,6 @@
+{
+  "name": "photos-to-3d",
+  "metadata": { "description": "Turn phone photos of a real object into a faithful 3D model in Blender." },
+  "owner": { "name": "Gene Chua" },
+  "plugins": [{ "name": "photos-to-3d", "source": "./" }]
+}

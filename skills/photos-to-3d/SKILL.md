@@ -30,7 +30,7 @@ mkdir -p ~/scans/<object> && cd ~/scans/<object>     # one folder per object, ou
 | Parts, words, surface | 6 to 9 | `$PY $S/gate.py parts` |
 | Web page | 10, 11 | `$PY $S/gate.py web` |
 
-A gate that says STOP is the next thing to work on. Do not edit its input files to get past it; if a check does not fit this object, say so to the owner and carry on openly.
+A gate that says STOP is the next thing to work on. Do not edit its input files to get past it. If a check does not fit this object, two review rounds are used up, or the owner wants it sooner, leave with `--go-on "why"`: the open faults are written down and you tell the owner. **Do not polish in a loop.** A test run spent 40 of its 90 minutes on review rounds over differences nobody would see.
 
 **Two files carry a long job** across breaks and fresh sessions; read both first when resuming. `parts.json` lists every part (step 1). `NOTES.md` holds the route, frame and units, decisions, the owner's words, what was tried and failed, and the next step. Update it at each gate.
 
@@ -44,7 +44,7 @@ Every script prints its usage in its first lines. They all share `cams.json` (so
 $PY $S/ingest.py "<photo folder>"      # upright copies, lens list, labelled contact sheets in sheets/
 ```
 
-View every contact sheet, then open the sharpest photos full size. Write down: every separate part, what each is made of, every label, every repeated feature, which sides are missing, whether the object was moved or turned over part-way, and which photos are close-ups worth more than the rest. Count repeats (ridges, keys, teeth); never estimate them. Put the parts in `parts.json` now (format at the top of `scripts/pairs.py`), with the photos that show each best, two from different sides if you have them. Positions come later. A part you never list is a part nobody checks.
+View every contact sheet, then open the sharpest photos full size. Write down: every separate part, what each is made of, every label, every repeated feature, which sides are missing, whether the object was moved or turned over part-way, and which photos are close-ups worth more than the rest. Count repeats (ridges, keys, teeth); never estimate them. Put the parts in `parts.json` now (format at the top of `scripts/pairs.py`), with the photos that show each best, two from different sides if you have them. Positions come later. A part you never list is a part nobody checks. Repeated parts go in per row or group: 30 to 50 entries is plenty.
 
 Ask the owner once, briefly, only what matters here:
 - Is this mark raised, sunken or just printed? Photos are ambiguous and they can touch it.
@@ -81,9 +81,10 @@ $PY $S/audit.py scan1.glb                                  # LOOK: outline on ev
 ```bash
 $PY $S/crop.py c.jpg --photo 5688                          # one photo with pixel rulers, for the first clicks
 $PY $S/pose_flat.py faces.json                             # 4+ known spots per face. Usually places only the overhead photos
-$PY $S/refine.py --seeds seeds.json --known known.json --tiles tiles.json      # adds the low-angle ones from a few clicks, then tightens all together
+$PY $S/chain.py --o 0,0,0 --n 0,0,1 --box 0,0,0,314,119,0   # places most of the rest by itself -> seeds_auto.json
+$PY $S/refine.py --seeds seeds_auto.json --tiles tiles.json      # tightens all together. Click seeds by hand only for photos chain.py missed
 ```
-The low-angle photos are the only ones that show heights, so do not stop after `pose_flat.py`. When no photo shows the whole face, make a map from the solved cameras (`flat.py ... --best 30 --tag top`) and run `refine.py` again. Audit with a plain box of the right size.
+The low-angle photos are the only ones that show heights, so do not stop after `pose_flat.py`. When no photo shows the whole face, make a map from the solved cameras (`flat.py ... --best 30 --tag top`) and run `refine.py` again. Audit with a plain box of the right size, measured with `edge.py`. **Object turned over:** solve one photo of the other side from four known corners, chain the rest on that face, and use a spot or a side wall both groups see to tie them together. A test run had its underside 3% too small, and every check inside that group still agreed.
 
 "All photos placed" is not proof. One run placed 127 of 127 and had modelled the floor. Another made two half-cameras fused together. On every object some "placed" photos were wrong. Drop them with `audit.py --drop`. If the object has repeating features, also run `shiftcheck.py`: nine keyboard photos sat whole keys sideways with sub-pixel error, and nobody noticed until after delivery.
 
@@ -98,7 +99,9 @@ On the flat route skip `points.py --frame`: the frame is already set. Otherwise 
 $PY $S/points.py picks.json --frame origin,right,up --dist origin,right,126     # millimetres and sensible axes, once, before measuring
 $PY $S/flat.py top.png --o 0,0,20 --u 126,0,0 --v 0,70,0 --ppu 12 --grid 10       # true-scale map of any face, at one height
 ```
-Long straight edges (a case, a frame): `lines.py`, one click per photo anywhere along the edge.
+Long straight edges (a case, a frame, a seam): `edge.py` finds them in every photo without clicks. `lines.py` is the by-hand version. Clicks on a soft edge were 1 mm off and made good cameras look wrong.
+
+`flat.py` works on walls, undersides and small details too, and `--grid` on a small patch gives you something to trace a logo or bracket from. The table the object stands on is a measuring plane as well: find its height from the wood grain and you have the height of the feet.
 
 Check the finished size against a published dimension you did **not** use for scale. Published numbers are hints: they may include sticking-out jacks, and a shop listing had the book 5 mm too thin.
 
@@ -114,7 +117,7 @@ $PY $S/compare.py shots cmp.jpg            # photo | model, same camera
 ```
 SCALE is cams units per Blender unit (100 when 1 Blender unit = 100 mm). Show the owner a blockout beside the photo now, saying plainly what is still missing (print, grain, wear).
 
-**Gate:** `audit.py raw.glb --scale 100` to see your model's outline on the photos, mark the main shapes `"big": true`, write `sizes.json`, get them reviewed (step 9, `pairs.py --big`), then `gate.py shape`. Lettering placed on a wrong shape has to be done twice.
+**Gate:** `audit.py raw.glb --scale 100` to see your model's outline on the photos, mark the main shapes `"big": true`, write `sizes.json`, get them reviewed once (step 9, with `pairs.py --big`, which tells the reviewer to ignore missing lettering and finish), then `gate.py shape`. Lettering placed on a wrong shape has to be done twice.
 
 ### 6. Build the parts
 
@@ -124,7 +127,7 @@ Read the matching section of `references/modelling.md` for your object type.
 
 ### 7. Lettering and logos
 
-People zoom straight into the words. Read `references/lettering.md`. In short: single sharpest photo (never an average) → identify the font with `typefit.py` → set real type at the measured place → one font and size per family → keep it as vectors or a distance field. Look for official vector logos first.
+People zoom straight into the words. Read `references/lettering.md`. In short: single sharpest photo (never an average) → identify the font with `typefit.py` → set real type at the measured place (`labels.py` fits a whole keyboard or control panel at once) → one font and size per family → keep it as vectors or a distance field. Look for official vector logos first.
 
 ### 8. Surface, wear and light
 
@@ -138,9 +141,9 @@ When you think it holds, have it judged by someone who did not build it:
 ```bash
 $PY $S/pairs.py obj.blend --scale 100        # one zoomed photo | model picture per part -> review/
 ```
-Start a **fresh** agent (not a fork, which has your whole history) with only: "Read <this skill>/references/reviewer.md and follow it. The folder is <project>/review." Do not say what you fixed or what you expect. It writes `review.json`; then run `gate.py parts`. 16 pictures took a reviewer about 2 minutes. `pairs.py` hides an altered picture or two among them, and the gate throws out a review that passes those. If you cannot start another agent, say that the review was your own and is weaker for it.
+It says how many reviewers to start, one per 16 pictures. Start them **all at once**, each a **fresh** agent (not a fork, which has your whole history) with only: "Read <this skill>/references/reviewer.md and follow it. The folder is <project>/review and your number is 1." Do not say what you fixed or what you expect. Each takes about 2 minutes and 90,000 tokens; then run `gate.py parts`. Every batch hides one altered picture, and the gate throws out a review that passes it. If you cannot start another agent, say that the review was your own and is weaker for it.
 
-Fix, rebuild, make the pictures again, review again with a new agent. After three rounds stop chasing: mark what is left `guess` or `left-out` with a note, and let the owner choose.
+Only **big** faults, the ones a person notices without measuring, stop the gate. Fix all of them in one go, rebuild, run `pairs.py` again: pictures that did not change keep their verdict, so round two is short. Then stop. Small faults are in `leftovers.json`: fix the easy ones once, together, and list the rest for the owner.
 
 Before showing it: would each visible feature survive "which photo is that from?" If not, remove it or list it as a guess.
 

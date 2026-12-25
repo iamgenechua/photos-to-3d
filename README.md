@@ -88,10 +88,16 @@ One pipeline with four stops. A script decides whether the agent may move on, fr
 |---|---|---|
 | **Cameras** | Work out where each photo was taken from | Spots the solve never saw land in the right place |
 | **Shape** | Measure, then block out the big forms | Sizes match, and the main shapes pass review |
-| **Parts** | Every button, label, screw and scratch, from a checklist | Each part passes review, or is marked as a guess |
+| **Parts** | Every button, label, screw and scratch, from a checklist | No big faults left in review. Small ones go on a list for you |
 | **Web** | Shrink it and build the page | The finished page passes the same review |
 
-**The builder does not grade its own work.** A fresh agent gets zoomed photo and model pairs and lists what differs. One or two pairs are altered on purpose, and a review that misses them is thrown out.
+**The builder does not grade its own work.** Fresh agents get zoomed photo and model pairs and sort what differs into big and small. Some pairs are altered on purpose, and a review that misses one is thrown out.
+
+## What it makes on its own
+
+![Four close-ups of a keyboard, each with the photo on the left and the model on the right](docs/first-run.jpg)
+
+A fresh agent built this keyboard from 89 phone photos with only this skill, and nobody commenting on the model. It took about an hour and a half. Photo on the left, web page on the right. The label's metal shine and the fine case grain are still weaker than on the real thing.
 
 ## What it was learned from
 

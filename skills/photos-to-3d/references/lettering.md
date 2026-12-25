@@ -16,6 +16,8 @@ $PY $S/flat.py word.png --o ... --u ... --v ... --ppu 20 --best 1     # one word
 $PY $S/typefit.py word.png fit.jpg "BEAT SYNC"                      # --light for white on dark
 ```
 
+**Many labels at once** (keycaps, control panels): find the font with `typefit.py` on one or two clear words, then `labels.py labels.json --font Arial`. It picks one size per family over all its labels together and takes each position from several photos. 54 key legends took 20 seconds. Look at `sheets/labels.jpg` before using it.
+
 - Under about 15 real px per mm there is nothing to trace; type is the only way. `flat.py` prints the real figure.
 - The lowest score is not always right. Look at the sheet: arm lengths, the foot of the 1, the leg of the R, the shape of the G. Font files on the Mac include Arabic and system faces that can score well by accident.
 - The width/height figure should be close to 1.00. Say a set of labels all come out 1.03: the map is stretched, not the font. A few percent of false stretch in the controller's back map was found that way.

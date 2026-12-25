@@ -13,6 +13,7 @@ if os.environ.get('LIGHT', '1') == '1':
     for o in [o for o in sc.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background'].inputs; b[0].default_value = (1, .98, .95, 1); b[1].default_value = .55
     key = bpy.data.lights.new('key', 'AREA'); key.size = size * 1.6; key.energy = 60 * size * size; ko = bpy.data.objects.new('key', key); sc.collection.objects.link(ko)
+gone = sorted({bpy.path.basename(i.filepath) for i in bpy.data.images if i.users and i.source == 'FILE' and not i.packed_file and not os.path.exists(bpy.path.abspath(i.filepath))}); gone and sys.exit(f'ERROR texture files are missing, the model would render pink: {gone}')
 cd = bpy.data.cameras.new('photo'); co = bpy.data.objects.new('photo', cd); sc.collection.objects.link(co); sc.camera = co
 for q in a[5:] or [n for n in sorted(C) if C[n].get('ok', True)]:
     q, _, lab = q.partition('='); n, _, box = q.partition('@'); lab = lab or n; c = C[n]; x0, y0, x1, y1 = [float(v) for v in box.split(',')] if box else (0, 0, c['w'], c['h']); W, H = x1 - x0, y1 - y0; k = L / max(W, H); r.resolution_x, r.resolution_y = round(W * k), round(H * k)

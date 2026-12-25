@@ -2,7 +2,7 @@
 Adds the low-angle photos pose_flat cannot match (the only ones that show heights), and tightens all of them together: every pose, one zoom and one distortion per lens.
 seeds.json  {"5642":{"DEL":[x,y],"F12":[x,y],...}, ...}  6+ spots read by eye in each missing photo, spread wide (crop.py --photo gives the rulers); 10 px off is fine.
 known.json  {"DEL":[X,Y,Z],...}  where those spots are in mm. Or put the position straight into the seed: {"5642":[[x,y,X,Y,Z],...]}
-tiles.json  [[X,Y,Z],...]  middle of each patch to match. GIVE THIS when the object has repeats (one tile per key, knob, tooth) with --search under half the gap between them, so no patch can lock onto its neighbour. Without it the flattened faces are cut into a plain grid.
+tiles.json  [[X,Y,Z],...]  middle of each patch to match. GIVE THIS when the object has repeats (one tile per key, knob, tooth) with --search under half the gap between them, so no patch can lock onto its neighbour. Without it the flattened faces are cut into a plain grid. On a nearly plain face (white case, bare metal) that grid locks onto shadows: give tiles on real print, screws, corners and specks.
 --centre  photos whose lens centre may move (stabilised ultrawide close-ups were up to 100 px off). Needs 20+ matches. Judge it on spots that were not used: it helped two photos and hurt another.
 --loose  how far, in mm, a tile may sit from its stated place (uneven key tops). Scale is held by the tile positions."""
 import argparse, time
@@ -80,5 +80,6 @@ for n in cs.names:
     c = cs.p[n]; why = 'miss is 0.0, a collapse' if c['err'] < .02 else f"miss {c['err']}px" if c['err'] > 6 else f"only {c['n']} matches" if c['n'] < 10 else ''
     note = f'<- LEFT OUT: {why}' if why else f"<- one side is {c['max']}px off, do not measure from it" if c['max'] > 12 else ''; out[n] = {**c, 'ok': not why, 'R': c['R'].ravel().tolist(), 't': c['t'].tolist()}
     if n in seeded and not why: d = np.linalg.norm(cs.proj(seeded[n][0], n) - seeded[n][1], axis=1); note += f' (your clicks: median {np.median(d):.0f}px, worst {d.max():.0f}px)'
-    print(f"  {n} miss {c['err']}px matches {c['n']}", (f"centre moved {c['cx'] - c['w'] / 2:.0f},{c['cy'] - c['h'] / 2:.0f} " if n in free else '') + note)
+    print(f"  {n} miss {c['err']}px matches {c['n']}", ((f"centre moved {c['cx'] - c['w'] / 2:.0f},{c['cy'] - c['h'] / 2:.0f} " if c['n'] >= 20 else 'CENTRE NOT SOLVED, under 20 matches: do not measure from this photo ') if n in free else '') + note)
+drift = sorted({f"{c['lens']} x{c['f'] / PH[n]['f']:.2f}" for n, c in out.items() if c.get('ok') and n in PH and abs(c['f'] / PH[n]['f'] - 1) > .08}); drift and print('ZOOM DRIFTED more than 8% from what the camera recorded:', drift, '- the tiles are matching shadows or grain, or the known sizes are wrong. Do not use this result')
 save('cams.json', {**D, 'photos': dict(sorted(out.items()))}); save('tiles3d.json', X3.round(3).tolist()); dz = (X3 - KX); print(f"{sum(c['ok'] for c in out.values())} trusted in {time.time() - t0:.0f}s. Tiles moved: median {np.median(np.linalg.norm(dz, axis=1)):.2f} mm, most {np.linalg.norm(dz, axis=1).max():.2f} (at the --loose limit in many places means the known positions are wrong). Previous cameras: cams_before_refine.json. Now audit.py, shiftcheck.py")

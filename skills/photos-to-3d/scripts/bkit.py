@@ -27,8 +27,8 @@ def prism(name, outline, z0, z1, bevel=0., steps=4, mats=(), bottom=False):
     """flat outline pulled up from z0 to z1 with a rounded top edge (and bottom edge)"""
     P = dedupe(outline); t = np.linspace(0, np.pi / 2, steps + 1); at = lambda d, z: np.c_[inset(P, d) if d else P, np.full(len(P), z)]; top = [at(bevel * (1 - math.cos(q)), z1 - bevel + bevel * math.sin(q)) for q in t] if bevel else [at(0, z1)]; bot = [at(bevel * (1 - math.sin(q)), z0 + bevel - bevel * math.cos(q)) for q in t] if bevel and bottom else [at(0, z0)]; return loft(name, bot + top, mats)
 def lathe(name, prof, seg=128, mats=(), smooth=32):
-    """profile [(radius, z), ...] from bottom to top, turned round z. Fewer segments beats simplifying the mesh later"""
-    a = np.arange(seg) / seg * 2 * np.pi; prof = np.array(prof, float); r0, r1 = prof[0, 0] > 1e-9, prof[-1, 0] > 1e-9; q = prof.copy(); q[:, 0] = np.maximum(q[:, 0], 1e-6); return loft(name, [np.c_[r * np.cos(a), r * np.sin(a), np.full(seg, z)] for r, z in q], mats, (r0, r1), smooth)
+    """profile [(radius, z), ...] from bottom to top, turned round z. An end that stops short of radius 0 is closed with a flat lid, so run a dished top all the way in to radius 0 or the lid hides it. Fewer segments beats simplifying the mesh later"""
+    a = np.arange(seg) / seg * 2 * np.pi; prof = np.array(prof, float); r0, r1 = prof[0, 0] > 1e-9, prof[-1, 0] > 1e-9; r0 != r1 and print(f'{name}: open end of the profile closed with a flat lid at z {prof[0, 1] if r0 else prof[-1, 1]:g}'); q = prof.copy(); q[:, 0] = np.maximum(q[:, 0], 1e-6); return loft(name, [np.c_[r * np.cos(a), r * np.sin(a), np.full(seg, z)] for r, z in q], mats, (r0, r1), smooth)
 def area(o): return sum(p.area for p in o.data.polygons)
 def boolean(o, cutters, op='DIFFERENCE', min_change=1e-4, keep=False):
     """one exact boolean with ALL cutters at once, applied, and checked that it did something. Nudge cutters off shared planes (.0005 of the size): touching faces are what makes it fail quietly"""
